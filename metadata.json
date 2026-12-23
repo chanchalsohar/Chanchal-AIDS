@@ -1,0 +1,6 @@
+{
+  "name": "Campus Lost & Found",
+  "description": "Mobile-first Campus Lost & Found web app integrated with Google Drive, Google Sheets, Google Chat, and optional Apps Script backend.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

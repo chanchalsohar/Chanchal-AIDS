@@ -1,0 +1,103 @@
+Build "Campus Lost & Found", a complete, mobile-first web app using React,
+TypeScript, Vite and Tailwind CSS, to push to GitHub and deploy on Vercel.
+
+RULES
+- No Supabase, Firebase, database, AI API or mock data. All data comes from
+  the API below. The backend (Code.gs, Google Apps Script) already exists:
+  do not rewrite or change it.
+- Include package.json, .env.example and a .gitignore that excludes .env.
+  Add only the dependencies you use, with compatible versions, so that a
+  clean "npm install" and "npm run build" succeed with no flags. Do not add
+  esbuild as a direct dependency.
+- Never put passwords or campus codes in the code.
+
+API
+Base URL comes from VITE_API_URL. Every call is POST with header
+Content-Type: text/plain and a JSON string body (this avoids a CORS
+preflight). Every response is { ok, error?, items?, isAdmin? }. Show "error"
+to the user. If VITE_API_URL is missing, show a clear setup message.
+
+Student calls always include { action, studentId }:
+- login -> { ok, isAdmin }
+- list -> { ok, items } (newest first)
+- create: code (campus code), type (lost|found), title, category,
+  description, location, date (YYYY-MM-DD), name, email, phone (empty or 10
+  digits), pin (4 digits), image (base64 JPEG without data prefix), and for
+  found: holding (with_me|submitted), place, department
+- like (toggles): id
+- comment: id, name, text
+- report: id
+- resolve: id, pin
+- notify: id, name, email, text (the server emails the poster)
+
+Admin calls send { action, key } plus:
+- adminList
+- adminStatus: id, status (open|returned|hidden)
+- adminDelete: id
+- adminDeleteComment: id (the comment id)
+
+Item: id, type, title, category, description, location, date, name, email,
+phone, holding, place, department, photo (URL, may be empty), status,
+createdAt (ISO), likes, liked, comments[{id,name,text,createdAt}].
+Admin items also have studentId and flags, and admin comments have studentId.
+
+LOGIN
+- One field: BT ID (example 24BT0076). Accept 24BT, 25BT or 26BT followed by
+  3 or 4 digits (not all zeros); ignore spaces and case. No campus code here.
+- Call login. If isAdmin is true, show a password field, then call adminList
+  with it and open the Admin Panel. Also offer "Signing in as admin?", which
+  sends studentId "ADMIN". The route #admin opens the same password screen.
+- Keep the BT ID in sessionStorage and offer logout. Keep the admin password
+  in memory only. Never display a student ID in the student screens.
+
+STUDENT SCREENS
+1. Home: rounded blue header with greeting and search, category chips, two
+   side-by-side cards "I Lost" and "I Found" that open the right form, a
+   "Latest" thumbnail strip with "View all", then the feed. On scroll, the
+   two cards shrink smoothly and a sticky filter bar appears: All/Lost/Found,
+   category, date, location, status.
+2. Feed card: large photo (placeholder if empty), Lost/Found badge, title,
+   location, time ago, and buttons Like, Comment, Share, Details.
+3. Details: all item and poster information, comments, and for found items
+   "With finder" or the place and department. Buttons: Email (mailto:),
+   Notify, Share, Mark as returned (PIN), Report post (with confirmation).
+4. Report form: Lost/Found toggle. Photo optional for lost, required for
+   found. For found, ask "Is it with you or submitted somewhere?" and require
+   place and department if submitted. Campus code field at the end. State
+   that name, email and phone are visible to logged-in students.
+5. Possible matches: opposite type, same category, status open. Score same
+   location 2 and each shared title word 1; show the top 3 above 0.
+6. Share copies or shares a link ending #item-ID. A visitor logs in first and
+   then lands on that item.
+Categories: Electronics, ID Card, Keys, Wallet, Books, Clothing, Bag, Other.
+Locations: Main Library, Canteen, Academic Block, Auditorium, Parking Area,
+Main Gate, Hostel, Sports Ground, Other.
+Phones have a bottom bar (Home, +, Returned). Desktop has a top bar and a
+card grid.
+
+ADMIN PANEL
+Clickable stat cards (total, reported, open, returned, hidden, comments),
+search, type and sort filters, reported items first, student ID per post and
+comment with copy button, status switcher, confirm before every delete,
+CSV export (prefix cells starting with = + - @ with an apostrophe), photo
+zoom, 30-second refresh and logout.
+
+UI STYLE
+- Off-white canvas, dusty steel-blue primary, warm peach-coral accent, soft
+  shadows, 24px rounded cards, light glass effect on bars and modals.
+- Lost = blue, Found = coral, success = green. Font: Poppins. Stacked
+  "Lost & Found" wordmark.
+- Smooth transitions, skeleton loaders and toasts; respect reduced motion.
+- High-contrast text, tap targets of at least 44px, works from 320px wide up
+  to desktop with no sideways page scrolling.
+
+BEHAVIOUR
+- Resize photos to max 800px JPEG before upload.
+- Disable buttons while sending and keep form data on failure.
+- Refresh the list every 30 seconds only while the tab is visible, without
+  moving the scroll or clearing typed text. Ignore stale responses.
+- Handle offline, empty, loading and error states. Show 10 posts at a time.
+- Render user text as plain text. No dead buttons.
+
+FINISH
+Run the type check and production build and fix every error before replying.
